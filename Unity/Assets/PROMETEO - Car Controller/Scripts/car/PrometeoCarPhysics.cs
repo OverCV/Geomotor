@@ -3,10 +3,10 @@ using UnityEngine;
 public class PrometeoCarPhysics : MonoBehaviour
 {
   [Header("WHEEL COLLIDERS")]
-  public WheelCollider frontLeftCollider;
-  public WheelCollider frontRightCollider;
-  public WheelCollider rearLeftCollider;
-  public WheelCollider rearRightCollider;
+  [HideInInspector] public WheelCollider frontLeftCollider;
+  [HideInInspector] public WheelCollider frontRightCollider;
+  [HideInInspector] public WheelCollider rearLeftCollider;
+  [HideInInspector] public WheelCollider rearRightCollider;
 
   [Header("CAR SETTINGS")]
   [Range(20, 190)]

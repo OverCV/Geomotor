@@ -17,10 +17,46 @@ REFACTORED: Split into multiple single-responsibility classes:
 using UnityEngine;
 
 [RequireComponent(typeof(PrometeoCarPhysics))]
+[RequireComponent(typeof(PrometeoCarMovement))]
 [RequireComponent(typeof(PrometeoCarEffects))]
 [RequireComponent(typeof(PrometeoCarInput))]
 public class PrometeoCarController : MonoBehaviour
 {
+  // WHEEL REFERENCES - Keep in main controller for Unity Inspector
+  [Header("WHEELS")]
+  public GameObject frontLeftMesh;
+  public WheelCollider frontLeftCollider;
+  public GameObject frontRightMesh;
+  public WheelCollider frontRightCollider;
+  public GameObject rearLeftMesh;
+  public WheelCollider rearLeftCollider;
+  public GameObject rearRightMesh;
+  public WheelCollider rearRightCollider;
+
+  [Header("EFFECTS")]
+  public bool useEffects = false;
+  public ParticleSystem RLWParticleSystem;
+  public ParticleSystem RRWParticleSystem;
+  public TrailRenderer RLWTireSkid;
+  public TrailRenderer RRWTireSkid;
+
+  [Header("UI")]
+  public bool useUI = false;
+  public UnityEngine.UI.Text carSpeedText;
+
+  [Header("SOUNDS")]
+  public bool useSounds = false;
+  public AudioSource carEngineSound;
+  public AudioSource tireScreechSound;
+
+  [Header("CONTROLS")]
+  public bool useTouchControls = false;
+  public GameObject throttleButton;
+  public GameObject reverseButton;
+  public GameObject turnRightButton;
+  public GameObject turnLeftButton;
+  public GameObject handbrakeButton;
+
   private PrometeoCarPhysics carPhysics;
   private PrometeoCarEffects carEffects;
   private PrometeoCarInput carInput;
@@ -31,54 +67,54 @@ public class PrometeoCarController : MonoBehaviour
   public bool isTractionLocked => carPhysics != null ? carPhysics.isTractionLocked : false;
 
   // Property accessors for physics settings
-  public int maxSpeed 
-  { 
-    get => carPhysics != null ? carPhysics.maxSpeed : 90; 
+  public int maxSpeed
+  {
+    get => carPhysics != null ? carPhysics.maxSpeed : 90;
     set { if (carPhysics != null) carPhysics.maxSpeed = value; }
   }
-  public int maxReverseSpeed 
-  { 
-    get => carPhysics != null ? carPhysics.maxReverseSpeed : 45; 
+  public int maxReverseSpeed
+  {
+    get => carPhysics != null ? carPhysics.maxReverseSpeed : 45;
     set { if (carPhysics != null) carPhysics.maxReverseSpeed = value; }
   }
-  public int accelerationMultiplier 
-  { 
-    get => carPhysics != null ? carPhysics.accelerationMultiplier : 2; 
+  public int accelerationMultiplier
+  {
+    get => carPhysics != null ? carPhysics.accelerationMultiplier : 2;
     set { if (carPhysics != null) carPhysics.accelerationMultiplier = value; }
   }
-  public int maxSteeringAngle 
-  { 
-    get => carPhysics != null ? carPhysics.maxSteeringAngle : 27; 
+  public int maxSteeringAngle
+  {
+    get => carPhysics != null ? carPhysics.maxSteeringAngle : 27;
     set { if (carPhysics != null) carPhysics.maxSteeringAngle = value; }
   }
-  public float steeringSpeed 
-  { 
-    get => carPhysics != null ? carPhysics.steeringSpeed : 0.5f; 
+  public float steeringSpeed
+  {
+    get => carPhysics != null ? carPhysics.steeringSpeed : 0.5f;
     set { if (carPhysics != null) carPhysics.steeringSpeed = value; }
   }
-  public int brakeForce 
-  { 
-    get => carPhysics != null ? carPhysics.brakeForce : 350; 
+  public int brakeForce
+  {
+    get => carPhysics != null ? carPhysics.brakeForce : 350;
     set { if (carPhysics != null) carPhysics.brakeForce = value; }
   }
-  public int decelerationMultiplier 
-  { 
-    get => carPhysics != null ? carPhysics.decelerationMultiplier : 2; 
+  public int decelerationMultiplier
+  {
+    get => carPhysics != null ? carPhysics.decelerationMultiplier : 2;
     set { if (carPhysics != null) carPhysics.decelerationMultiplier = value; }
   }
-  public int handbrakeDriftMultiplier 
-  { 
-    get => carPhysics != null ? carPhysics.handbrakeDriftMultiplier : 5; 
+  public int handbrakeDriftMultiplier
+  {
+    get => carPhysics != null ? carPhysics.handbrakeDriftMultiplier : 5;
     set { if (carPhysics != null) carPhysics.handbrakeDriftMultiplier = value; }
   }
-  public float jumpForce 
-  { 
-    get => carPhysics != null ? carPhysics.jumpForce : 10f; 
+  public float jumpForce
+  {
+    get => carPhysics != null ? carPhysics.jumpForce : 10f;
     set { if (carPhysics != null) carPhysics.jumpForce = value; }
   }
-  public float jumpCooldown 
-  { 
-    get => carPhysics != null ? carPhysics.jumpCooldown : 0.5f; 
+  public float jumpCooldown
+  {
+    get => carPhysics != null ? carPhysics.jumpCooldown : 0.5f;
     set { if (carPhysics != null) carPhysics.jumpCooldown = value; }
   }
 
@@ -95,6 +131,55 @@ public class PrometeoCarController : MonoBehaviour
       Debug.LogError("PrometeoCarEffects component is missing!");
     if (carInput == null)
       Debug.LogError("PrometeoCarInput component is missing!");
+
+    // Pass references to components
+    InitializeComponents();
+  }
+
+  void InitializeComponents()
+  {
+    // Pass wheel colliders to physics
+    if (carPhysics != null)
+    {
+      carPhysics.frontLeftCollider = frontLeftCollider;
+      carPhysics.frontRightCollider = frontRightCollider;
+      carPhysics.rearLeftCollider = rearLeftCollider;
+      carPhysics.rearRightCollider = rearRightCollider;
+    }
+
+    // Pass visual references to effects
+    if (carEffects != null)
+    {
+      carEffects.frontLeftMesh = frontLeftMesh;
+      carEffects.frontRightMesh = frontRightMesh;
+      carEffects.rearLeftMesh = rearLeftMesh;
+      carEffects.rearRightMesh = rearRightMesh;
+      carEffects.frontLeftCollider = frontLeftCollider;
+      carEffects.frontRightCollider = frontRightCollider;
+      carEffects.rearLeftCollider = rearLeftCollider;
+      carEffects.rearRightCollider = rearRightCollider;
+      carEffects.useEffects = useEffects;
+      carEffects.RLWParticleSystem = RLWParticleSystem;
+      carEffects.RRWParticleSystem = RRWParticleSystem;
+      carEffects.RLWTireSkid = RLWTireSkid;
+      carEffects.RRWTireSkid = RRWTireSkid;
+      carEffects.useUI = useUI;
+      carEffects.carSpeedText = carSpeedText;
+      carEffects.useSounds = useSounds;
+      carEffects.carEngineSound = carEngineSound;
+      carEffects.tireScreechSound = tireScreechSound;
+    }
+
+    // Pass input references to input handler
+    if (carInput != null)
+    {
+      carInput.useTouchControls = useTouchControls;
+      carInput.throttleButton = throttleButton;
+      carInput.reverseButton = reverseButton;
+      carInput.turnRightButton = turnRightButton;
+      carInput.turnLeftButton = turnLeftButton;
+      carInput.handbrakeButton = handbrakeButton;
+    }
   }
 
   // Public methods for external scripts (backward compatibility)

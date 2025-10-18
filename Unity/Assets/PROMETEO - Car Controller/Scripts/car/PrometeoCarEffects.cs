@@ -5,33 +5,33 @@ using UnityEngine.UI;
 public class PrometeoCarEffects : MonoBehaviour
 {
   [Header("EFFECTS")]
-  public bool useEffects = false;
-  public ParticleSystem RLWParticleSystem;
-  public ParticleSystem RRWParticleSystem;
-  public TrailRenderer RLWTireSkid;
-  public TrailRenderer RRWTireSkid;
+  [HideInInspector] public bool useEffects = false;
+  [HideInInspector] public ParticleSystem RLWParticleSystem;
+  [HideInInspector] public ParticleSystem RRWParticleSystem;
+  [HideInInspector] public TrailRenderer RLWTireSkid;
+  [HideInInspector] public TrailRenderer RRWTireSkid;
 
   [Header("UI")]
-  public bool useUI = false;
-  public Text carSpeedText;
+  [HideInInspector] public bool useUI = false;
+  [HideInInspector] public Text carSpeedText;
 
   [Header("SOUNDS")]
-  public bool useSounds = false;
-  public AudioSource carEngineSound;
-  public AudioSource tireScreechSound;
+  [HideInInspector] public bool useSounds = false;
+  [HideInInspector] public AudioSource carEngineSound;
+  [HideInInspector] public AudioSource tireScreechSound;
   private float initialCarEngineSoundPitch;
 
   [Header("WHEEL MESHES")]
-  public GameObject frontLeftMesh;
-  public GameObject frontRightMesh;
-  public GameObject rearLeftMesh;
-  public GameObject rearRightMesh;
+  [HideInInspector] public GameObject frontLeftMesh;
+  [HideInInspector] public GameObject frontRightMesh;
+  [HideInInspector] public GameObject rearLeftMesh;
+  [HideInInspector] public GameObject rearRightMesh;
 
   [Header("WHEEL COLLIDERS")]
-  public WheelCollider frontLeftCollider;
-  public WheelCollider frontRightCollider;
-  public WheelCollider rearLeftCollider;
-  public WheelCollider rearRightCollider;
+  [HideInInspector] public WheelCollider frontLeftCollider;
+  [HideInInspector] public WheelCollider frontRightCollider;
+  [HideInInspector] public WheelCollider rearLeftCollider;
+  [HideInInspector] public WheelCollider rearRightCollider;
 
   private PrometeoCarPhysics carPhysics;
   private Rigidbody carRigidbody;

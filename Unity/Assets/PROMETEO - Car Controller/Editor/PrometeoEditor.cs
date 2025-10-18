@@ -13,18 +13,8 @@ public class PrometeoEditor : Editor{
   private SerializedObject SO;
   //
   //
-  //CAR SETUP
+  //CAR SETUP - Now accessed via properties, not serialized
   //
-  //
-  private SerializedProperty maxSpeed;
-  private SerializedProperty maxReverseSpeed;
-  private SerializedProperty accelerationMultiplier;
-  private SerializedProperty maxSteeringAngle;
-  private SerializedProperty steeringSpeed;
-  private SerializedProperty brakeForce;
-  private SerializedProperty decelerationMultiplier;
-  private SerializedProperty handbrakeDriftMultiplier;
-  private SerializedProperty bodyMassCenter;
   //
   //
   //WHEELS VARIABLES
@@ -79,16 +69,8 @@ public class PrometeoEditor : Editor{
     prometeo = (PrometeoCarController)target;
     SO = new SerializedObject(target);
 
-    maxSpeed = SO.FindProperty("maxSpeed");
-    maxReverseSpeed = SO.FindProperty("maxReverseSpeed");
-    accelerationMultiplier = SO.FindProperty("accelerationMultiplier");
-    maxSteeringAngle = SO.FindProperty("maxSteeringAngle");
-    steeringSpeed = SO.FindProperty("steeringSpeed");
-    brakeForce = SO.FindProperty("brakeForce");
-    decelerationMultiplier = SO.FindProperty("decelerationMultiplier");
-    handbrakeDriftMultiplier = SO.FindProperty("handbrakeDriftMultiplier");
-    bodyMassCenter = SO.FindProperty("bodyMassCenter");
-
+    // All these properties now exist in PrometeoCarController
+    // They are serialized in the inspector
     frontLeftMesh = SO.FindProperty("frontLeftMesh");
     frontLeftCollider = SO.FindProperty("frontLeftCollider");
     frontRightMesh = SO.FindProperty("frontRightMesh");
@@ -129,19 +111,25 @@ public class PrometeoEditor : Editor{
     GUILayout.Space(10);
     //
     //
-    //CAR SETUP
+    //CAR SETUP - Now accessed via properties from PrometeoCarPhysics
     //
     //
     //
-    maxSpeed.intValue = EditorGUILayout.IntSlider("Max Speed:", maxSpeed.intValue, 20, 190);
-    maxReverseSpeed.intValue = EditorGUILayout.IntSlider("Max Reverse Speed:", maxReverseSpeed.intValue, 10, 120);
-    accelerationMultiplier.intValue = EditorGUILayout.IntSlider("Acceleration Multiplier:", accelerationMultiplier.intValue, 1, 10);
-    maxSteeringAngle.intValue = EditorGUILayout.IntSlider("Max Steering Angle:", maxSteeringAngle.intValue, 10, 45);
-    steeringSpeed.floatValue = EditorGUILayout.Slider("Steering Speed:", steeringSpeed.floatValue, 0.1f, 1f);
-    brakeForce.intValue = EditorGUILayout.IntSlider("Brake Force:", brakeForce.intValue, 100, 600);
-    decelerationMultiplier.intValue = EditorGUILayout.IntSlider("Deceleration Multiplier:", decelerationMultiplier.intValue, 1, 10);
-    handbrakeDriftMultiplier.intValue = EditorGUILayout.IntSlider("Drift Multiplier:", handbrakeDriftMultiplier.intValue, 1, 10);
-    EditorGUILayout.PropertyField(bodyMassCenter, new GUIContent("Mass Center of Car: "));
+    prometeo.maxSpeed = EditorGUILayout.IntSlider("Max Speed:", prometeo.maxSpeed, 20, 190);
+    prometeo.maxReverseSpeed = EditorGUILayout.IntSlider("Max Reverse Speed:", prometeo.maxReverseSpeed, 10, 120);
+    prometeo.accelerationMultiplier = EditorGUILayout.IntSlider("Acceleration Multiplier:", prometeo.accelerationMultiplier, 1, 10);
+    prometeo.maxSteeringAngle = EditorGUILayout.IntSlider("Max Steering Angle:", prometeo.maxSteeringAngle, 10, 45);
+    prometeo.steeringSpeed = EditorGUILayout.Slider("Steering Speed:", prometeo.steeringSpeed, 0.1f, 1f);
+    prometeo.brakeForce = EditorGUILayout.IntSlider("Brake Force:", prometeo.brakeForce, 100, 600);
+    prometeo.decelerationMultiplier = EditorGUILayout.IntSlider("Deceleration Multiplier:", prometeo.decelerationMultiplier, 1, 10);
+    prometeo.handbrakeDriftMultiplier = EditorGUILayout.IntSlider("Drift Multiplier:", prometeo.handbrakeDriftMultiplier, 1, 10);
+    
+    // bodyMassCenter is now in PrometeoCarPhysics - access it there
+    PrometeoCarPhysics physics = prometeo.GetComponent<PrometeoCarPhysics>();
+    if (physics != null)
+    {
+      physics.bodyMassCenter = EditorGUILayout.Vector3Field("Mass Center of Car:", physics.bodyMassCenter);
+    }
 
     //
     //

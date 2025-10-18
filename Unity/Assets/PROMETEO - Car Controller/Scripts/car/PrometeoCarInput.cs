@@ -4,12 +4,12 @@ using UnityEngine;
 public class PrometeoCarInput : MonoBehaviour
 {
   [Header("CONTROLS")]
-  public bool useTouchControls = false;
-  public GameObject throttleButton;
-  public GameObject reverseButton;
-  public GameObject turnRightButton;
-  public GameObject turnLeftButton;
-  public GameObject handbrakeButton;
+  [HideInInspector] public bool useTouchControls = false;
+  [HideInInspector] public GameObject throttleButton;
+  [HideInInspector] public GameObject reverseButton;
+  [HideInInspector] public GameObject turnRightButton;
+  [HideInInspector] public GameObject turnLeftButton;
+  [HideInInspector] public GameObject handbrakeButton;
 
   private PrometeoTouchInput throttlePTI;
   private PrometeoTouchInput reversePTI;
@@ -25,6 +25,15 @@ public class PrometeoCarInput : MonoBehaviour
   {
     carPhysics = GetComponent<PrometeoCarPhysics>();
     carEffects = GetComponent<PrometeoCarEffects>();
+
+    // Check if PrometeoInputHandler exists - if so, disable this component
+    // to avoid conflicts with the custom input handler
+    if (GetComponent<PrometeoInputHandler>() != null || GetComponent<InputManager>() != null)
+    {
+      Debug.Log("PrometeoCarInput: Detected custom input handler, disabling default input.");
+      this.enabled = false;
+      return;
+    }
 
     if (useTouchControls)
     {
