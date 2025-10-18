@@ -230,4 +230,27 @@ public class PrometeoCarController : MonoBehaviour
     if (carPhysics != null)
       carPhysics.ResetSteeringAngle();
   }
+
+  // Collision detection for dangerous cubes
+  void OnCollisionEnter(Collision collision)
+  {
+    // Check if the collided object is a dangerous cube (name contains "Cube")
+    if (collision.gameObject.name.Contains("Cube"))
+    {
+      Debug.Log($"Car collided with dangerous cube: {collision.gameObject.name}. Resetting level...");
+      
+      // Reset the level using GameManager
+      if (GameManager.Instance != null)
+      {
+        GameManager.Instance.RestartLevel();
+      }
+      else
+      {
+        // Fallback: reload the current scene directly
+        UnityEngine.SceneManagement.SceneManager.LoadScene(
+          UnityEngine.SceneManagement.SceneManager.GetActiveScene().name
+        );
+      }
+    }
+  }
 }
